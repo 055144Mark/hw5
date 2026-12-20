@@ -1,6 +1,6 @@
 # Отчет по ДЗ 5
 
-Я нарешал на **4**
+Я нарешал на **6**
 
 ## 4. ping на localhost
 
@@ -161,16 +161,175 @@ curl http://127.0.0.1:8000/mcp \
 
 ## 6. Поиск аудитории на localhost
 
-- Вывод тестов:
-- Список инструментов после регистрации поиска:
-- Мои вызовы для `orbit` и `ORBIT` и оба результата:
+### Тесты
 
-## 8. Контейнер на ВМ
+```bash
+.venv/bin/python -m unittest discover -s tests -v
+```
 
-- Мои команды сборки и запуска:
-- Вывод одного сеанса на ВМ: `docker ps`, список инструментов и вызов поиска с результатом:
+```
+test_all_clubs (test_lookup.LookupTests.test_all_clubs) ... ok
+test_lookup_is_case_sensitive (test_lookup.LookupTests.test_lookup_is_case_sensitive) ... ok
+test_unknown_club (test_lookup.LookupTests.test_unknown_club) ... ok
+test_ping (test_ping.PingTests.test_ping) ... ok
 
-## 10. Вопрос ассистенту
+----------------------------------------------------------------------
+Ran 4 tests in 0.000s
 
-- Название клиента и способ подключения к серверу на ВМ (без секретов):
-- Запись диалога или скриншоты: вопрос, имя вызванного инструмента, аргументы, результат, итоговый ответ:
+OK
+```
+
+### tools/list
+
+```bash
+curl http://127.0.0.1:8000/mcp \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  -H 'MCP-Protocol-Version: 2025-11-25' \
+  -d '{
+  "jsonrpc": "2.0",
+  "method": "tools/list",
+  "id": 2
+}'
+```
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "result": {
+    "tools": [
+      {
+        "description": "Проверить связь с сервером",
+        "inputSchema": {
+          "properties": {},
+          "type": "object",
+          "title": "pingArguments"
+        },
+        "name": "ping",
+        "outputSchema": {
+          "properties": {
+            "result": {
+              "title": "Result",
+              "type": "string"
+            }
+          },
+          "required": [
+            "result"
+          ],
+          "type": "object",
+          "title": "pingOutput"
+        }
+      },
+      {
+        "description": "Найти аудиторию клуба по точному идентификатору",
+        "inputSchema": {
+          "properties": {
+            "club_id": {
+              "title": "Club Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "club_id"
+          ],
+          "type": "object",
+          "title": "lookup_club_roomArguments"
+        },
+        "name": "lookup_club_room",
+        "outputSchema": {
+          "properties": {
+            "result": {
+              "title": "Result",
+              "type": "string"
+            }
+          },
+          "required": [
+            "result"
+          ],
+          "type": "object",
+          "title": "lookup_club_roomOutput"
+        }
+      }
+    ]
+  }
+}
+```
+
+### orbit
+
+```bash
+curl http://127.0.0.1:8000/mcp \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  -H 'MCP-Protocol-Version: 2025-11-25' \
+  -d '{
+  "jsonrpc": "2.0",
+  "method": "tools/call",
+  "id": 3,
+  "params": {
+    "name": "lookup_club_room",
+    "arguments": {
+      "club_id": "orbit"
+    }
+  }
+}'
+```
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 3,
+  "result": {
+    "content": [
+      {
+        "text": "Б-204",
+        "type": "text"
+      }
+    ],
+    "isError": false,
+    "structuredContent": {
+      "result": "Б-204"
+    }
+  }
+}
+```
+
+### ORBIT
+
+```bash
+curl http://127.0.0.1:8000/mcp \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  -H 'MCP-Protocol-Version: 2025-11-25' \
+  -d '{
+  "jsonrpc": "2.0",
+  "method": "tools/call",
+  "id": 4,
+  "params": {
+    "name": "lookup_club_room",
+    "arguments": {
+      "club_id": "ORBIT"
+    }
+  }
+}'
+```
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 4,
+  "result": {
+    "content": [
+      {
+        "text": "Клуб не найден",
+        "type": "text"
+      }
+    ],
+    "isError": false,
+    "structuredContent": {
+      "result": "Клуб не найден"
+    }
+  }
+}
+```
