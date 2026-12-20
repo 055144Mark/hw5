@@ -1,6 +1,6 @@
 # Отчет по ДЗ 5
 
-Я нарешал на **6**
+Я нарешал на **8**
 
 ## 4. ping на localhost
 
@@ -329,6 +329,132 @@ curl http://127.0.0.1:8000/mcp \
     "isError": false,
     "structuredContent": {
       "result": "Клуб не найден"
+    }
+  }
+}
+```
+
+## 8. Docker на ноутбуке
+
+```bash
+cd starter
+docker build -t hw5-mcp .
+docker run -d --rm --name hw5-clubs -p 127.0.0.1:8000:8000 hw5-mcp
+```
+
+```text
+$ docker ps --filter name=hw5-clubs
+CONTAINER ID   IMAGE     COMMAND                  CREATED         STATUS        PORTS                      NAMES
+f1ef03bdcaa3   hw5-mcp   "python server.py --…"   2 seconds ago   Up 1 second   127.0.0.1:8000->8000/tcp   hw5-clubs
+```
+
+```bash
+curl http://127.0.0.1:8000/mcp \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  -H 'MCP-Protocol-Version: 2025-11-25' \
+  -d '{
+  "jsonrpc": "2.0",
+  "method": "tools/list",
+  "id": 2
+}'
+```
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "result": {
+    "tools": [
+      {
+        "description": "Проверить связь с сервером",
+        "inputSchema": {
+          "properties": {},
+          "type": "object",
+          "title": "pingArguments"
+        },
+        "name": "ping",
+        "outputSchema": {
+          "properties": {
+            "result": {
+              "title": "Result",
+              "type": "string"
+            }
+          },
+          "required": [
+            "result"
+          ],
+          "type": "object",
+          "title": "pingOutput"
+        }
+      },
+      {
+        "description": "Найти аудиторию клуба по точному идентификатору",
+        "inputSchema": {
+          "properties": {
+            "club_id": {
+              "title": "Club Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "club_id"
+          ],
+          "type": "object",
+          "title": "lookup_club_roomArguments"
+        },
+        "name": "lookup_club_room",
+        "outputSchema": {
+          "properties": {
+            "result": {
+              "title": "Result",
+              "type": "string"
+            }
+          },
+          "required": [
+            "result"
+          ],
+          "type": "object",
+          "title": "lookup_club_roomOutput"
+        }
+      }
+    ]
+  }
+}
+```
+
+```bash
+curl http://127.0.0.1:8000/mcp \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  -H 'MCP-Protocol-Version: 2025-11-25' \
+  -d '{
+  "jsonrpc": "2.0",
+  "method": "tools/call",
+  "id": 3,
+  "params": {
+    "name": "lookup_club_room",
+    "arguments": {
+      "club_id": "orbit"
+    }
+  }
+}'
+```
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 3,
+  "result": {
+    "content": [
+      {
+        "text": "Б-204",
+        "type": "text"
+      }
+    ],
+    "isError": false,
+    "structuredContent": {
+      "result": "Б-204"
     }
   }
 }
